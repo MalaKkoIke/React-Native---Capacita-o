@@ -1,9 +1,10 @@
 import { View, Image, StyleSheet, Text, ScrollView, Pressable} from 'react-native';
 import { InputField } from '../components/InputField';
 
-export function RegisterScreen (){
+export function LoginScreen (){
 
     return (
+        <View style={viewGradient.container}>
         <ScrollView style={viewContainer.container}
         contentContainerStyle={viewContainer.content}
         keyboardShouldPersistTaps="handled">
@@ -27,23 +28,23 @@ export function RegisterScreen (){
                     secureTextEntry={true}
                 />
                 <Pressable style={forms.button}>
-                    <Text style={forms.buttonText}>Cadastrar</Text>
+                    <Text style={forms.buttonText}>Login</Text>
                 </Pressable>
                 <Pressable style={forms.loginLink}>
                     <Text style={forms.loginText}>
-                      Já tem conta?{' '}
-                    <Text style={forms.loginHighlight}>Faça login</Text>
+                      Não tem uma conta?{' '}
+                    <Text style={forms.loginHighlight}>Cadastre-se</Text>
                     </Text>
                 </Pressable>
             </View>
         </ScrollView>
+        </View>
     )
 }
 
 const viewContainer = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F0FDF4',
   },
   content: {
     flexGrow: 1,
@@ -51,6 +52,13 @@ const viewContainer = StyleSheet.create({
     paddingHorizontal: 24,
     paddingBottom: 32,
     alignItems: 'center',
+  },
+});
+const viewGradient = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundImage:
+      'linear-gradient(180deg, #BBF7D0 0%, #DCFCE7 40%, #F0FDF4 100%)',
   },
 });
 
@@ -84,7 +92,7 @@ const forms = StyleSheet.create({
         marginTop: 12,
     },
     buttonText: {
-        color: '#FFFFFF',
+        color: '#000000',
         fontSize: 18,
         fontWeight: '700',
     },
@@ -95,7 +103,7 @@ const forms = StyleSheet.create({
     },
     loginText: {
         fontSize: 16,
-        color: '#111827',
+        color: '#000000',
         textAlign: 'center',
     },
     loginHighlight: {
