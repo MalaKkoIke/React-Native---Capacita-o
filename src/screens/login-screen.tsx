@@ -1,7 +1,14 @@
 import { View, Image, StyleSheet, Text, ScrollView, Pressable} from 'react-native';
 import { InputField } from '../components/InputField';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { AuthStackParamList } from '../routes/authroutes';
 
-export function LoginScreen (){
+type LoginScreenProps = NativeStackScreenProps<
+  AuthStackParamList,
+  'Login'
+>;
+
+export function LoginScreen(props: LoginScreenProps) {
 
     return (
         <View style={viewGradient.container}>
@@ -30,9 +37,12 @@ export function LoginScreen (){
                 <Pressable style={forms.button}>
                     <Text style={forms.buttonText}>Login</Text>
                 </Pressable>
-                <Pressable style={forms.loginLink}>
+                    <Pressable
+                        style={forms.loginLink}
+                        onPress={() => props.navigation.navigate('Register')}
+                    >
                     <Text style={forms.loginText}>
-                      Não tem uma conta?{' '}
+                        Não tem uma conta?{' '}
                     <Text style={forms.loginHighlight}>Cadastre-se</Text>
                     </Text>
                 </Pressable>

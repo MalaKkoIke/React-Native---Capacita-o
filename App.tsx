@@ -1,7 +1,10 @@
-import { LoginScreen } from "./src/screens/login-screen";
+import { NavigationContainer } from '@react-navigation/native';
+import { AuthRoutes } from './src/routes/authroutes';
 
-export default function App (){
+export default function App() {
   return (
-  <LoginScreen/>
-  )
-} 
+    <NavigationContainer>
+      <AuthRoutes />
+    </NavigationContainer>
+  );
+}
