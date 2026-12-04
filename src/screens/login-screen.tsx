@@ -2,6 +2,7 @@ import { View, Image, StyleSheet, Text, ScrollView, Pressable} from 'react-nativ
 import { InputField } from '../components/InputField';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { AuthStackParamList } from '../routes/authroutes';
+import { useState } from 'react';
 
 type LoginScreenProps = NativeStackScreenProps<
   AuthStackParamList,
@@ -9,6 +10,9 @@ type LoginScreenProps = NativeStackScreenProps<
 >;
 
 export function LoginScreen(props: LoginScreenProps) {
+
+    const [email, setEmail] = useState('');
+    const [senha, setSenha] = useState('');
 
     return (
         <View style={viewGradient.container}>
@@ -25,14 +29,18 @@ export function LoginScreen(props: LoginScreenProps) {
             <View style={forms.container}>
                 <InputField
                     label="E-mail"
-                    placeholder="Digite seu e-mail aqui..."
+                    placeholder="Cadastre seu e-mail aqui..."
                     keyboardType="email-address"
+                    value={email}
+                    onChangeText={setEmail}
                 />
                 <InputField
                     label="Senha"
-                    placeholder="Digite sua senha aqui..."
+                    placeholder="Cadastre sua senha aqui..."
                     keyboardType="default"
                     secureTextEntry={true}
+                    value={senha}
+                    onChangeText={setSenha}
                 />
                 <Pressable style={forms.button}>
                     <Text style={forms.buttonText}>Login</Text>

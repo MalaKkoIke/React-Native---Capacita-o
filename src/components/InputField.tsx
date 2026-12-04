@@ -6,6 +6,10 @@ type InputFieldProps = {
   placeholder: string;
   keyboardType?: 'default' | 'email-address';
   secureTextEntry?: boolean;
+  value: string;
+  onChangeText: (texto: string) => void;
+  error?: string;
+
 };
 
 export function InputField(props: InputFieldProps) {
@@ -16,6 +20,8 @@ export function InputField(props: InputFieldProps) {
       <Text style={styles.label}>{props.label}</Text>
 
       <TextInput
+        value={props.value}
+        onChangeText={props.onChangeText}
         accessibilityLabel={props.label}
         placeholder={props.placeholder}
         placeholderTextColor="#64748B"
@@ -26,10 +32,15 @@ export function InputField(props: InputFieldProps) {
         style={[
           styles.input,
           isFocused ? styles.inputFocused : null,
+          props.error ? styles.inputError : null,
         ]}
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
-      />
+        />
+        
+        {props.error ? (
+        <Text style={styles.errorText}>{props.error}</Text>
+      ) : null}
     </View>
   );
 }
@@ -61,4 +72,12 @@ const styles = StyleSheet.create({
     fontSize: 18,
     borderColor: '#15803D',
   },
+  inputError: {
+    borderColor: '#DC2626',
+  },
+  errorText: {
+  color: '#DC2626',
+  fontSize: 14,
+  marginTop: 6,
+},
 });

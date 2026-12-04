@@ -2,6 +2,8 @@ import { View, Image, StyleSheet, Text, ScrollView, Pressable} from 'react-nativ
 import { InputField } from '../components/InputField';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { AuthStackParamList } from '../routes/authroutes';
+import { useState } from 'react';
+import { validarNome } from '../assets/utils/validations';
 
 type RegisterScreenProps = NativeStackScreenProps<
   AuthStackParamList,
@@ -9,6 +11,18 @@ type RegisterScreenProps = NativeStackScreenProps<
 >;
 
 export function RegisterScreen (props: RegisterScreenProps){
+
+    const [nome, setNome] = useState('');
+    const [email, setEmail] = useState('');
+    const [senha, setSenha] = useState('');
+    const [confirmarsenha, setConfirmarsenha] = useState('');
+
+    const [erroNome, setErroNome] = useState('');
+
+    function handleCadastrar() {
+        const mensagemErro = validarNome(nome);
+        setErroNome(mensagemErro);
+    }
 
     return (
         <View style={viewGradient.container}>
@@ -27,25 +41,37 @@ export function RegisterScreen (props: RegisterScreenProps){
                     label="Nome"
                     placeholder="Digite seu nome aqui..."
                     keyboardType="default"
+                    value={nome}
+                    onChangeText={setNome}
+                    error={erroNome}
                 />
                 <InputField
                     label="E-mail"
                     placeholder="Cadastre seu e-mail aqui..."
                     keyboardType="email-address"
+                    value={email}
+                    onChangeText={setEmail}
                 />
                 <InputField
                     label="Senha"
                     placeholder="Cadastre sua senha aqui..."
                     keyboardType="default"
                     secureTextEntry={true}
+                    value={senha}
+                    onChangeText={setSenha}
                 />
                 <InputField
                     label="Confirmar Senha"
                     placeholder="Digite novamente sua senha..."
                     keyboardType="default"
                     secureTextEntry={true}
+                    value={confirmarsenha}
+                    onChangeText={setConfirmarsenha}
                 />
-                <Pressable style={forms.button}>
+                <Pressable 
+                    style={forms.button}
+                    onPress={handleCadastrar}
+                    >
                     <Text style={forms.buttonText}>Cadastrar</Text>
                 </Pressable>
                     <Pressable
