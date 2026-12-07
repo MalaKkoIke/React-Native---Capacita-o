@@ -3,6 +3,8 @@ import { InputField } from '../components/InputField';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { AuthStackParamList } from '../routes/authroutes';
 import { useState } from 'react';
+import { validarPreenchimento } from '../assets/utils/validations';
+
 
 type LoginScreenProps = NativeStackScreenProps<
   AuthStackParamList,
@@ -13,7 +15,17 @@ export function LoginScreen(props: LoginScreenProps) {
 
     const [email, setEmail] = useState('');
     const [senha, setSenha] = useState('');
+    const [erroEmail, setErroEmail] = useState('');
+    const [erroSenha, setErroSenha] = useState('');
 
+    function handleLogin() {
+        const mensagemErroEmail = validarPreenchimento(email.trim());
+        setErroEmail(mensagemErroEmail);
+
+        const mensagemErroSenha = validarPreenchimento(senha);
+        setErroSenha(mensagemErroSenha);
+    }
+    
     return (
         <View style={viewGradient.container}>
         <ScrollView style={viewContainer.container}
@@ -33,6 +45,7 @@ export function LoginScreen(props: LoginScreenProps) {
                     keyboardType="email-address"
                     value={email}
                     onChangeText={setEmail}
+                    error={erroEmail}
                 />
                 <InputField
                     label="Senha"
@@ -41,8 +54,12 @@ export function LoginScreen(props: LoginScreenProps) {
                     secureTextEntry={true}
                     value={senha}
                     onChangeText={setSenha}
+                    error={erroSenha}
                 />
-                <Pressable style={forms.button}>
+                <Pressable 
+                    style={forms.button}
+                    onPress={handleLogin}
+                    >
                     <Text style={forms.buttonText}>Login</Text>
                 </Pressable>
                     <Pressable

@@ -54,3 +54,29 @@ export function validarConfirmacaoSenha(
 
   return '';
 }
+export function validarSenha (senha: string): string {
+   if (senha === '') {
+    return 'Informe sua senha.';
+  }
+
+  if (senha.length < 8) {
+    return 'A senha deve ter pelo menos 8 caracteres.';
+  }
+
+  if (!/[0-9]/.test(senha)) {
+    return 'A senha deve conter pelo menos um número.';
+  }
+
+  if (!/[^\p{L}\p{N}\s]/u.test(senha)) {
+    return 'A senha deve conter pelo menos um caractere especial.';
+  }
+
+  return '';
+}
+export function validarPreenchimento(valor: string): string {
+  if (valor === '') {
+    return 'Preencha este campo.';
+  }
+
+  return '';
+}

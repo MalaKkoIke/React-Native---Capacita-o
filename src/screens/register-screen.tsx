@@ -1,9 +1,10 @@
-import { View, Image, StyleSheet, Text, ScrollView, Pressable} from 'react-native';
+import { View, Image, StyleSheet, Text, ScrollView, Pressable,  Platform, KeyboardAvoidingView } from 'react-native';
 import { InputField } from '../components/InputField';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { AuthStackParamList } from '../routes/authroutes';
 import { useState } from 'react';
-import { validarNome } from '../assets/utils/validations';
+import { validarNome, validarEmail, validarSenha, validarConfirmacaoSenha } from '../assets/utils/validations';
+import { useHeaderHeight } from '@react-navigation/elements';
 
 type RegisterScreenProps = NativeStackScreenProps<
   AuthStackParamList,
@@ -12,20 +13,35 @@ type RegisterScreenProps = NativeStackScreenProps<
 
 export function RegisterScreen (props: RegisterScreenProps){
 
+    const headerHeight = useHeaderHeight();
+
     const [nome, setNome] = useState('');
     const [email, setEmail] = useState('');
     const [senha, setSenha] = useState('');
     const [confirmarsenha, setConfirmarsenha] = useState('');
 
     const [erroNome, setErroNome] = useState('');
+    const [erroEmail, setErroEmail] = useState('');
+    const [erroSenha, setErroSenha] = useState('');
+    const [erroConfirmarSenha, setErroConfirmarSenha] = useState('');
 
     function handleCadastrar() {
         const mensagemErro = validarNome(nome);
         setErroNome(mensagemErro);
+        const mensagemErroEmail = validarEmail(email);
+        setErroEmail(mensagemErroEmail);
+        const mensagemErroSenha = validarSenha(senha);
+        setErroSenha(mensagemErroSenha);
+        const mensagemErroConfirmarSenha = validarConfirmacaoSenha(senha, confirmarsenha);
+        setErroConfirmarSenha(mensagemErroConfirmarSenha);
     }
 
     return (
         <View style={viewGradient.container}>
+        <KeyboardAvoidingView 
+        style={viewContainer.container}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={headerHeight}>
         <ScrollView style={viewContainer.container}
         contentContainerStyle={viewContainer.content}
         keyboardShouldPersistTaps="handled">
@@ -51,6 +67,7 @@ export function RegisterScreen (props: RegisterScreenProps){
                     keyboardType="email-address"
                     value={email}
                     onChangeText={setEmail}
+                    error={erroEmail}
                 />
                 <InputField
                     label="Senha"
@@ -59,6 +76,7 @@ export function RegisterScreen (props: RegisterScreenProps){
                     secureTextEntry={true}
                     value={senha}
                     onChangeText={setSenha}
+                    error={erroSenha}
                 />
                 <InputField
                     label="Confirmar Senha"
@@ -67,6 +85,7 @@ export function RegisterScreen (props: RegisterScreenProps){
                     secureTextEntry={true}
                     value={confirmarsenha}
                     onChangeText={setConfirmarsenha}
+                    error={erroConfirmarSenha}
                 />
                 <Pressable 
                     style={forms.button}
@@ -85,6 +104,7 @@ export function RegisterScreen (props: RegisterScreenProps){
                 </Pressable>
             </View>
         </ScrollView>
+        </KeyboardAvoidingView>
         </View>
     )
 }
