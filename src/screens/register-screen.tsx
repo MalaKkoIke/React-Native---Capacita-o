@@ -1,10 +1,11 @@
-import { View, Image, StyleSheet, Text, ScrollView, Pressable,  Platform, KeyboardAvoidingView } from 'react-native';
+import { View, Image, StyleSheet, Text, ScrollView, Pressable,  Platform, KeyboardAvoidingView, Alert } from 'react-native';
 import { InputField } from '../components/InputField';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { AuthStackParamList } from '../routes/authroutes';
 import { useState } from 'react';
 import { validarNome, validarEmail, validarSenha, validarConfirmacaoSenha } from '../assets/utils/validations';
 import { useHeaderHeight } from '@react-navigation/elements';
+import { criarConta } from '../services/auth';
 
 type RegisterScreenProps = NativeStackScreenProps<
   AuthStackParamList,
@@ -25,7 +26,7 @@ export function RegisterScreen (props: RegisterScreenProps){
     const [erroSenha, setErroSenha] = useState('');
     const [erroConfirmarSenha, setErroConfirmarSenha] = useState('');
 
-    function handleCadastrar() {
+    async function handleCadastrar() {
         const mensagemErro = validarNome(nome);
         setErroNome(mensagemErro);
         const mensagemErroEmail = validarEmail(email);
@@ -34,6 +35,25 @@ export function RegisterScreen (props: RegisterScreenProps){
         setErroSenha(mensagemErroSenha);
         const mensagemErroConfirmarSenha = validarConfirmacaoSenha(senha, confirmarsenha);
         setErroConfirmarSenha(mensagemErroConfirmarSenha);
+
+        if (
+            mensagemErro !== '' ||
+            mensagemErroEmail !== '' ||
+            mensagemErroSenha !== '' ||
+            mensagemErroConfirmarSenha !== ''
+        ) {
+        return;
+        }
+        try {
+        await criarConta(email.trim(), senha);
+
+        Alert.alert('Cadastro', 'Conta criada com sucesso.');
+        } catch {
+        Alert.alert(
+        'Cadastro',
+        'Não foi possível criar sua conta. Tente novamente.'
+  );
+}
     }
 
     return (

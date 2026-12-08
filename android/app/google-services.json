@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "977088789710",
+    "project_id": "capacitacao---react-native",
+    "storage_bucket": "capacitacao---react-native.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:977088789710:android:65fa98bdf1751a08a6a49f",
+        "android_client_info": {
+          "package_name": "com.mobilelearn"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC9Ix8Ncm6Fri0zwLvAr4wZWL2nSw4JCeQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

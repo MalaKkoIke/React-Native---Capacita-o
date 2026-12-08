@@ -1,9 +1,10 @@
-import { View, Image, StyleSheet, Text, ScrollView, Pressable} from 'react-native';
+import { View, Image, StyleSheet, Text, ScrollView, Pressable, Alert} from 'react-native';
 import { InputField } from '../components/InputField';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { AuthStackParamList } from '../routes/authroutes';
 import { useState } from 'react';
 import { validarPreenchimento } from '../assets/utils/validations';
+import { entrarConta } from '../services/auth';
 
 
 type LoginScreenProps = NativeStackScreenProps<
@@ -18,12 +19,39 @@ export function LoginScreen(props: LoginScreenProps) {
     const [erroEmail, setErroEmail] = useState('');
     const [erroSenha, setErroSenha] = useState('');
 
-    function handleLogin() {
+    async function handleLogin() {
         const mensagemErroEmail = validarPreenchimento(email.trim());
         setErroEmail(mensagemErroEmail);
 
         const mensagemErroSenha = validarPreenchimento(senha);
         setErroSenha(mensagemErroSenha);
+        if (mensagemErroEmail !== '' || mensagemErroSenha !== '') {
+            return;
+        }
+        try {
+            await entrarConta(email.trim(), senha);
+
+            Alert.alert('Sucesso', 'Login realizado com sucesso!');
+        } catch (erro) {
+            const codigo =
+            typeof erro === 'object' && erro !== null && 'code' in erro
+            ? erro.code
+            : '';
+        if (
+            codigo === 'auth/invalid-credential' ||
+            codigo === 'auth/wrong-password' ||
+            codigo === 'auth/user-not-found' ||
+            codigo === 'auth/invalid-email'
+        ) {
+            Alert.alert('Não foi possível entrar', 'E-mail ou senha inválidos.');
+        } else if (codigo === 'auth/network-request-failed') {
+            Alert.alert('Falha de conexão', 'Verifique sua conexão e tente novamente.');
+        } else if (codigo === 'auth/too-many-requests') {
+            Alert.alert('Aguarde', 'Muitas tentativas. Tente novamente mais tarde.');
+        } else {
+            Alert.alert('Erro', 'Não foi possível entrar. Tente novamente.');
+        }
+        }
     }
     
     return (
