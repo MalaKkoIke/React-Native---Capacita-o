@@ -1,10 +1,10 @@
 import { NavigationContainer } from '@react-navigation/native';
-import { AuthRoutes } from './src/routes/authroutes';
+import { Routes } from './src/routes';
 
 export default function App() {
   return (
     <NavigationContainer>
-      <AuthRoutes />
+      <Routes />
     </NavigationContainer>
   );
 }
