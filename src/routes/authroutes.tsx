@@ -21,7 +21,12 @@ export function AuthRoutes() {
       <Stack.Screen
         name="Register"
         component={RegisterScreen}
-        options={{ title: 'Criar conta' }}
+        options={{
+          title: 'Cadastro',
+          headerStyle: { backgroundColor: '#BBF7D0' },
+          headerTintColor: '#14532D',
+          headerShadowVisible: false,
+        }}
       />
     </Stack.Navigator>
   );

@@ -1,25 +1,20 @@
-import type { User } from '@react-native-firebase/auth';
-import { useEffect, useState } from 'react';
-import { getAuth, onAuthStateChanged } from '@react-native-firebase/auth';
+import { useContext } from 'react';
+import { AuthContext } from '../assets/contexts/auth-context';
 import { AuthRoutes } from './authroutes';
 import { AppRoutes } from './approutes';
 
 export function Routes() {
-    const [usuario, setUsuario] = useState<User | null>(null);
-    const [inicializando, setInicializando] = useState(true);
+  const contexto = useContext(AuthContext);
 
-    useEffect(() => {
-        const cancelarEscuta = onAuthStateChanged(getAuth(), (usuarioAtual) => {
-        setUsuario(usuarioAtual);
-        setInicializando(false);
-    });
+  if (contexto === undefined) {
+    throw new Error('Routes precisa estar dentro do AuthProvider.');
+  }
 
-    return cancelarEscuta;
-    }, []);
+  const { usuario, inicializando } = contexto;
 
-    if (inicializando) {
-        return null;
-    }
+  if (inicializando) {
+    return null;
+  }
 
-    return usuario ? <AppRoutes /> : <AuthRoutes />;
+  return usuario ? <AppRoutes /> : <AuthRoutes />;
 }

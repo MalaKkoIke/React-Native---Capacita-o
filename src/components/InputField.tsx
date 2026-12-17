@@ -1,10 +1,13 @@
 import { useState } from 'react';
-import { View, Text, TextInput, StyleSheet } from 'react-native';
+import { View, Text, TextInput } from 'react-native';
+import type { TextInputProps } from 'react-native';
+import { inputFieldStyles as styles } from '../styles/input-field-styles';
 
 type InputFieldProps = {
   label: string;
   placeholder: string;
-  keyboardType?: 'default' | 'email-address';
+  keyboardType?: TextInputProps['keyboardType'];
+  maxLength?: number;
   secureTextEntry?: boolean;
   value: string;
   onChangeText: (texto: string) => void;
@@ -24,8 +27,9 @@ export function InputField(props: InputFieldProps) {
         onChangeText={props.onChangeText}
         accessibilityLabel={props.label}
         placeholder={props.placeholder}
-        placeholderTextColor="#64748B"
+        placeholderTextColor="#87978D"
         keyboardType={props.keyboardType}
+        maxLength={props.maxLength}
         secureTextEntry={props.secureTextEntry}
         autoCapitalize="none"
         autoCorrect={false}
@@ -45,39 +49,3 @@ export function InputField(props: InputFieldProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    width: '100%',
-    marginBottom: 20,
-  },
-  label: {
-    fontSize: 22,
-    fontWeight: '600',
-    color: '#111827',
-    marginBottom: 8,
-  },
-  input: {
-    width: '100%',
-    minHeight: 56,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#64748B',
-    backgroundColor: '#E2E8F0',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    fontSize: 16,
-    color: '#111827',
-  },
-  inputFocused: {
-    fontSize: 18,
-    borderColor: '#15803D',
-  },
-  inputError: {
-    borderColor: '#DC2626',
-  },
-  errorText: {
-  color: '#DC2626',
-  fontSize: 14,
-  marginTop: 6,
-},
-});

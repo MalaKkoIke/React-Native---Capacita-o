@@ -1,11 +1,14 @@
-import { View, Image, Text, ScrollView, Pressable, Alert} from 'react-native';
+import { View, Image, Text, ScrollView, Pressable, Alert, Platform, KeyboardAvoidingView } from 'react-native';
 import { InputField } from '../components/InputField';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { AuthStackParamList } from '../routes/authroutes';
 import { useState } from 'react';
 import { validarPreenchimento } from '../assets/utils/validations';
 import { entrarConta } from '../services/auth';
-import { viewContainer, viewGradient, header, forms } from '../styles/main-styles'
+import { viewGradient } from '../styles/main-styles';
+import { authStyles } from '../styles/auth-styles';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useHeaderHeight } from '@react-navigation/elements';
 
 
 type LoginScreenProps = NativeStackScreenProps<
@@ -14,6 +17,7 @@ type LoginScreenProps = NativeStackScreenProps<
 >;
 
 export function LoginScreen(props: LoginScreenProps) {
+    const headerHeight = useHeaderHeight();
 
     const [email, setEmail] = useState('');
     const [senha, setSenha] = useState('');
@@ -57,53 +61,79 @@ export function LoginScreen(props: LoginScreenProps) {
     
     return (
         <View style={viewGradient.container}>
-        <ScrollView style={viewContainer.container}
-        contentContainerStyle={viewContainer.content}
-        keyboardShouldPersistTaps="handled">
-            <View>
-                <Image source={require('../assets/images/money-bag-svgrepo-com.png')}
-                style={header.logo}
-                resizeMode="contain"
-                />
-            <Text style={header.h1}>H Finanças</Text>
-            </View>
-            <View style={forms.container}>
-                <InputField
-                    label="E-mail"
-                    placeholder="Cadastre seu e-mail aqui..."
-                    keyboardType="email-address"
-                    value={email}
-                    onChangeText={setEmail}
-                    error={erroEmail}
-                />
-                <InputField
-                    label="Senha"
-                    placeholder="Cadastre sua senha aqui..."
-                    keyboardType="default"
-                    secureTextEntry={true}
-                    value={senha}
-                    onChangeText={setSenha}
-                    error={erroSenha}
-                />
-                <Pressable 
-                    style={forms.button}
-                    onPress={handleLogin}
+            <SafeAreaView style={authStyles.container} edges={['top', 'bottom']}>
+                <KeyboardAvoidingView
+                    style={authStyles.container}
+                    behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                    keyboardVerticalOffset={headerHeight}
+                >
+                    <ScrollView
+                        style={authStyles.container}
+                        contentContainerStyle={authStyles.conteudoLogin}
+                        keyboardShouldPersistTaps="handled"
+                        showsVerticalScrollIndicator={false}
                     >
-                    <Text style={forms.buttonText}>Login</Text>
-                </Pressable>
-                    <Pressable
-                        style={forms.loginLink}
-                        onPress={() => props.navigation.navigate('Register')}
-                    >
-                    <Text style={forms.loginText}>
-                        Não tem uma conta?{' '}
-                    <Text style={forms.loginHighlight}>Cadastre-se</Text>
-                    </Text>
-                </Pressable>
-            </View>
-        </ScrollView>
+                        <View style={authStyles.marcaLogin}>
+                            <View style={authStyles.fundoLogo}>
+                                <Image
+                                    source={require('../assets/images/h-financas-mark.png')}
+                                    style={authStyles.logo}
+                                    resizeMode="contain"
+                                    accessible={false}
+                                />
+                            </View>
+                            <Text style={authStyles.nomeMarca}>H Finanças</Text>
+                            <Text style={authStyles.fraseMarca}>
+                                Seu dinheiro, com mais clareza.
+                            </Text>
+                        </View>
+
+                        <View style={authStyles.cartao}>
+                            <Text style={authStyles.titulo}>Bom te ver de novo</Text>
+                            <Text style={authStyles.subtitulo}>
+                                Entre para acompanhar suas finanças.
+                            </Text>
+                            <InputField
+                                label="E-mail"
+                                placeholder="seuemail@exemplo.com"
+                                keyboardType="email-address"
+                                value={email}
+                                onChangeText={setEmail}
+                                error={erroEmail}
+                            />
+                            <InputField
+                                label="Senha"
+                                placeholder="Digite sua senha"
+                                keyboardType="default"
+                                secureTextEntry={true}
+                                value={senha}
+                                onChangeText={setSenha}
+                                error={erroSenha}
+                            />
+                            <Pressable
+                                accessibilityRole="button"
+                                style={({ pressed }) => [
+                                    authStyles.botao,
+                                    pressed && authStyles.pressionado,
+                                ]}
+                                onPress={handleLogin}
+                            >
+                                <Text style={authStyles.textoBotao}>Entrar</Text>
+                            </Pressable>
+                            <Pressable
+                                accessibilityRole="link"
+                                style={authStyles.link}
+                                onPress={() => props.navigation.navigate('Register')}
+                            >
+                                <Text style={authStyles.textoLink}>
+                                    Ainda não tem conta?{' '}
+                                    <Text style={authStyles.destaqueLink}>Cadastre-se</Text>
+                                </Text>
+                            </Pressable>
+                        </View>
+                    </ScrollView>
+                </KeyboardAvoidingView>
+            </SafeAreaView>
         </View>
-    )
+    );
 }
-
-
