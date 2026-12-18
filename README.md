@@ -22,6 +22,7 @@ O projeto utiliza React Native com TypeScript, Firebase Authentication para aute
 
 - Cadastro com nome, e-mail, senha e confirmação de senha.
 - Login e encerramento da sessão com Firebase Authentication.
+- Recuperação de senha por e-mail, com formulário próprio e link de redefinição do Firebase.
 - Seleção automática entre as telas de autenticação e a área logada conforme a sessão.
 - Nome de exibição salvo no perfil da conta e utilizado na saudação, quando disponível.
 - Dashboard com mês atual, receitas, despesas e saldo mensal.
@@ -106,6 +107,7 @@ Mudanças apenas em JavaScript/TypeScript normalmente são aplicadas ao salvar o
 2. Registre um aplicativo Android com o nome de pacote **`com.mobilelearn`**, definido em `android/app/build.gradle`.
 3. Baixe o arquivo `google-services.json` desse aplicativo e coloque-o em **`android/app/google-services.json`**.
 4. Em Authentication, habilite e salve o provedor **E-mail/senha**.
+5. A recuperação utiliza o e-mail padrão de redefinição do Authentication. O serviço solicita o idioma `pt-BR`; a nova senha é definida na página de ação hospedada pelo Firebase. O recebimento do e-mail e o login com a nova senha devem ser conferidos com uma conta de teste.
 
 Os pacotes do Firebase e o plugin Google Services já estão declarados no projeto. Não é necessário instalar o SDK JavaScript web separadamente para esses fluxos.
 
@@ -158,6 +160,7 @@ O nome de exibição fica no perfil do Authentication. A senha e a confirmação
 5. Na aba **Movimentações**, consulte o histórico completo e alterne entre Todos, Receitas e Despesas.
 6. Para excluir um lançamento, toque em Remover e confirme a operação.
 7. Para encerrar a sessão, utilize **Sair** na tela Início.
+8. Caso esqueça a senha, toque em **Esqueci minha senha** no Login, informe seu e-mail e solicite o link. Confira a caixa de entrada e o spam; após redefinir a senha pelo link, volte ao aplicativo e entre novamente.
 
 ## Regras de funcionamento
 
@@ -165,6 +168,7 @@ O nome de exibição fica no perfil do Authentication. A senha e a confirmação
 | --- | --- |
 | Cadastro | Nome com letras e espaços, e-mail válido, senha com pelo menos 8 caracteres, um número e um símbolo, e confirmação igual à senha |
 | Login | Campos obrigatórios; credenciais conferidas pelo Firebase Authentication |
+| Recuperação de senha | E-mail validado antes da solicitação; confirmação genérica para não informar se existe uma conta com o endereço; falhas de conexão e excesso de tentativas permitem orientação para nova tentativa |
 | Sessão | Uma sessão existente pode levar diretamente à Home ao reabrir o aplicativo; sair não apaga a conta |
 | Descrição | Obrigatória, com até 120 caracteres |
 | Valor | Maior que zero, com até duas casas decimais; exemplos aceitos: `25,50`, `25.50` e `1.250,50` |
@@ -187,7 +191,8 @@ App.tsx
         └── Routes: espera a inicialização e escolhe o fluxo
             ├── Sem usuário → AuthRoutes (Stack)
             │   ├── LoginScreen
-            │   └── RegisterScreen
+            │   ├── RegisterScreen
+            │   └── ForgotPasswordScreen
             └── Com usuário → AppRoutes (Stack)
                 └── MovimentacoesProvider: uma escuta por conta
                     └── AppTabs (Bottom Tabs)
@@ -223,7 +228,7 @@ npm test -- --runInBand
 npx tsc --noEmit
 ```
 
-A suíte atual possui **48 testes em 6 arquivos**. Ela verifica validações de movimentações, espera e falha no modal, prevenção de envios repetidos, chamadas do serviço por usuário, compartilhamento e cancelamento de escutas, carregamento da autenticação e seleção do fluxo pela sessão.
+A suíte atual possui **58 testes em 8 arquivos**. Ela verifica validações de movimentações, espera e falha no modal, prevenção de envios repetidos, chamadas do serviço por usuário, compartilhamento e cancelamento de escutas, carregamento da autenticação, seleção do fluxo pela sessão e recuperação de senha com confirmação genérica e tratamento de falhas.
 
 As chamadas ao Firebase são simuladas nos testes automatizados. Esses testes não comprovam a configuração do banco remoto nem substituem a conferência das regras publicadas.
 
@@ -245,7 +250,7 @@ O comando `npm run lint` está disponível para análise de estilo do código; s
 
 ## Escopo atual
 
-Esta versão contempla autenticação, dashboard mensal, histórico, cadastro e exclusão de movimentações com integração ao Firestore. Não inclui edição de lançamentos, categorias, gráficos, exportação, recuperação de senha na interface ou seleção de outros meses no dashboard.
+Esta versão contempla autenticação, dashboard mensal, histórico, cadastro e exclusão de movimentações com integração ao Firestore. Não inclui edição de lançamentos, categorias, gráficos, exportação ou seleção de outros meses no dashboard.
 
 A lista é consultada por conta e filtrada no aplicativo, sem paginação do histórico nesta versão. Os valores são armazenados como números em reais. A execução sem conexão e a distribuição de uma versão de produção assinada não foram validadas nesta entrega; a execução documentada é a de desenvolvimento no Android.
 

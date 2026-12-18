@@ -124,6 +124,16 @@ export function LoginScreen(props: LoginScreenProps) {
                                 editable={!entrando}
                             />
                             <Pressable
+                                accessibilityRole="link"
+                                accessibilityLabel="Esqueci minha senha"
+                                accessibilityState={{ disabled: entrando }}
+                                disabled={entrando}
+                                style={authStyles.linkRecuperacao}
+                                onPress={() => props.navigation.navigate('ForgotPassword')}
+                            >
+                                <Text style={authStyles.destaqueLink}>Esqueci minha senha</Text>
+                            </Pressable>
+                            <Pressable
                                 accessibilityRole="button"
                                 accessibilityLabel="Entrar"
                                 accessibilityState={{ disabled: entrando, busy: entrando }}

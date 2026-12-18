@@ -4,6 +4,8 @@ import {
   signInWithEmailAndPassword,
   signOut,
   updateProfile,
+  sendPasswordResetEmail,
+  setLanguageCode,
 } from '@react-native-firebase/auth';
 
 export async function criarConta(
@@ -30,4 +32,9 @@ export function entrarConta(email: string, senha: string) {
 
 export function sairConta() {
   return signOut(getAuth());
+}
+export async function recuperarSenha(email: string): Promise<void> {
+  const auth = getAuth();
+  await setLanguageCode(auth, 'pt-BR');
+  await sendPasswordResetEmail(auth, email.trim());
 }
