@@ -8,6 +8,7 @@ type InputFieldProps = {
   placeholder: string;
   keyboardType?: TextInputProps['keyboardType'];
   maxLength?: number;
+  editable?: boolean;
   secureTextEntry?: boolean;
   value: string;
   onChangeText: (texto: string) => void;
@@ -24,6 +25,7 @@ export function InputField(props: InputFieldProps) {
 
       <TextInput
         value={props.value}
+        editable={props.editable}
         onChangeText={props.onChangeText}
         accessibilityLabel={props.label}
         placeholder={props.placeholder}

@@ -119,6 +119,8 @@ export const authStyles = StyleSheet.create({
     marginBottom: 16,
   },
   botao: {
+    flexDirection: 'row',
+    gap: 10,
     minHeight: 54,
     backgroundColor: '#087A35',
     borderRadius: 15,

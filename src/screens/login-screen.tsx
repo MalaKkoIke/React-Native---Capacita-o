@@ -1,8 +1,8 @@
-import { View, Image, Text, ScrollView, Pressable, Alert, Platform, KeyboardAvoidingView } from 'react-native';
+import { ActivityIndicator, View, Image, Text, ScrollView, Pressable, Alert, Platform, KeyboardAvoidingView } from 'react-native';
 import { InputField } from '../components/InputField';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { AuthStackParamList } from '../routes/authroutes';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { validarPreenchimento } from '../assets/utils/validations';
 import { entrarConta } from '../services/auth';
 import { viewGradient } from '../styles/main-styles';
@@ -24,7 +24,13 @@ export function LoginScreen(props: LoginScreenProps) {
     const [erroEmail, setErroEmail] = useState('');
     const [erroSenha, setErroSenha] = useState('');
 
+    const [entrando, setEntrando] = useState(false);
+    const enviando = useRef(false);
+
     async function handleLogin() {
+        if (enviando.current) {
+            return;
+        }
         const mensagemErroEmail = validarPreenchimento(email.trim());
         setErroEmail(mensagemErroEmail);
 
@@ -33,6 +39,8 @@ export function LoginScreen(props: LoginScreenProps) {
         if (mensagemErroEmail !== '' || mensagemErroSenha !== '') {
             return;
         }
+        enviando.current = true;
+        setEntrando(true);
         try {
             await entrarConta(email.trim(), senha);
 
@@ -56,6 +64,9 @@ export function LoginScreen(props: LoginScreenProps) {
         } else {
             Alert.alert('Erro', 'Não foi possível entrar. Tente novamente.');
         }
+        } finally {
+            enviando.current = false;
+            setEntrando(false);
         }
     }
     
@@ -100,6 +111,7 @@ export function LoginScreen(props: LoginScreenProps) {
                                 value={email}
                                 onChangeText={setEmail}
                                 error={erroEmail}
+                                editable={!entrando}
                             />
                             <InputField
                                 label="Senha"
@@ -109,19 +121,29 @@ export function LoginScreen(props: LoginScreenProps) {
                                 value={senha}
                                 onChangeText={setSenha}
                                 error={erroSenha}
+                                editable={!entrando}
                             />
                             <Pressable
                                 accessibilityRole="button"
+                                accessibilityLabel="Entrar"
+                                accessibilityState={{ disabled: entrando, busy: entrando }}
+                                disabled={entrando}
                                 style={({ pressed }) => [
                                     authStyles.botao,
+                                    entrando && authStyles.pressionado,
                                     pressed && authStyles.pressionado,
                                 ]}
                                 onPress={handleLogin}
                             >
-                                <Text style={authStyles.textoBotao}>Entrar</Text>
+                                {entrando && <ActivityIndicator color="#FFFFFF" accessible={false} />}
+                                <Text style={authStyles.textoBotao} accessibilityLiveRegion="polite">
+                                    {entrando ? 'Entrando...' : 'Entrar'}
+                                </Text>
                             </Pressable>
                             <Pressable
                                 accessibilityRole="link"
+                                accessibilityState={{ disabled: entrando }}
+                                disabled={entrando}
                                 style={authStyles.link}
                                 onPress={() => props.navigation.navigate('Register')}
                             >

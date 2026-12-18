@@ -1,8 +1,8 @@
-import { View, Image, Text, ScrollView, Pressable,  Platform, KeyboardAvoidingView, Alert } from 'react-native';
+import { ActivityIndicator, View, Image, Text, ScrollView, Pressable,  Platform, KeyboardAvoidingView, Alert } from 'react-native';
 import { InputField } from '../components/InputField';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { AuthStackParamList } from '../routes/authroutes';
-import { useState, useContext } from 'react';
+import { useRef, useState, useContext } from 'react';
 import { validarNome, validarEmail, validarSenha, validarConfirmacaoSenha } from '../assets/utils/validations';
 import { useHeaderHeight } from '@react-navigation/elements';
 import { criarConta } from '../services/auth';
@@ -39,7 +39,13 @@ export function RegisterScreen (props: RegisterScreenProps){
     const [erroSenha, setErroSenha] = useState('');
     const [erroConfirmarSenha, setErroConfirmarSenha] = useState('');
 
+    const [cadastrando, setCadastrando] = useState(false);
+    const enviando = useRef(false);
+
     async function handleCadastrar() {
+        if (enviando.current) {
+            return;
+        }
         const mensagemErro = validarNome(nome);
         setErroNome(mensagemErro);
         const mensagemErroEmail = validarEmail(email);
@@ -57,6 +63,8 @@ export function RegisterScreen (props: RegisterScreenProps){
         ) {
         return;
         }
+        enviando.current = true;
+        setCadastrando(true);
         try {
         await criarConta(email.trim(), senha, nome);
         atualizarUsuario(getAuth().currentUser);
@@ -66,7 +74,10 @@ export function RegisterScreen (props: RegisterScreenProps){
         'Cadastro',
         'Não foi possível criar sua conta. Tente novamente.'
   );
-}
+} finally {
+            enviando.current = false;
+            setCadastrando(false);
+        }
     }
 
     return (
@@ -112,6 +123,7 @@ export function RegisterScreen (props: RegisterScreenProps){
                                 value={nome}
                                 onChangeText={setNome}
                                 error={erroNome}
+                                editable={!cadastrando}
                             />
                             <InputField
                                 label="E-mail"
@@ -120,6 +132,7 @@ export function RegisterScreen (props: RegisterScreenProps){
                                 value={email}
                                 onChangeText={setEmail}
                                 error={erroEmail}
+                                editable={!cadastrando}
                             />
                             <InputField
                                 label="Senha"
@@ -129,6 +142,7 @@ export function RegisterScreen (props: RegisterScreenProps){
                                 value={senha}
                                 onChangeText={setSenha}
                                 error={erroSenha}
+                                editable={!cadastrando}
                             />
                             <Text style={authStyles.dicaSenha}>
                                 Use pelo menos 8 caracteres, um número e um símbolo.
@@ -141,19 +155,29 @@ export function RegisterScreen (props: RegisterScreenProps){
                                 value={confirmarsenha}
                                 onChangeText={setConfirmarsenha}
                                 error={erroConfirmarSenha}
+                                editable={!cadastrando}
                             />
                             <Pressable
                                 accessibilityRole="button"
+                                accessibilityLabel="Criar conta"
+                                accessibilityState={{ disabled: cadastrando, busy: cadastrando }}
+                                disabled={cadastrando}
                                 style={({ pressed }) => [
                                     authStyles.botao,
+                                    cadastrando && authStyles.pressionado,
                                     pressed && authStyles.pressionado,
                                 ]}
                                 onPress={handleCadastrar}
                             >
-                                <Text style={authStyles.textoBotao}>Criar conta</Text>
+                                {cadastrando && <ActivityIndicator color="#FFFFFF" accessible={false} />}
+                                <Text style={authStyles.textoBotao} accessibilityLiveRegion="polite">
+                                    {cadastrando ? 'Criando conta...' : 'Criar conta'}
+                                </Text>
                             </Pressable>
                             <Pressable
                                 accessibilityRole="link"
+                                accessibilityState={{ disabled: cadastrando }}
+                                disabled={cadastrando}
                                 style={authStyles.link}
                                 onPress={() => props.navigation.navigate('Login')}
                             >
